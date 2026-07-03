@@ -1,10 +1,24 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-bool compatable(int i, const int *lowerSkill, const int *higherSkill, const vector<int> &team)
+bool compatable(int dev_to_add, const int *lowerSkill, const int *higherSkill, const vector<int> &team)
 {
-	return lowerSkill[i] >= team.size() 
-	&& all_of(team.begin(), team.end(), [&](int idx) { return higherSkill[idx] <= team.size() + 1; });
+	//1. Can the dev be added to the existing team?
+	if (lowerSkill[dev_to_add] < team.size())
+	{
+		return false;
+	}
+	//2. Can every existing member tolerate this new addition?
+	for (int i = 0; i < team.size(); ++i)
+	{
+		int dev = team[i]; //developer_ID
+		int remaining_devs = team.size() - i; //includes dev_to_add bc of zero-based indexing
+		if (remaining_devs > higherSkill[dev]) 
+		{
+			return false;
+		} 
+	}
+	return true;
 }
 
 void conflicts(vector<int> &team, int dev, int *lowerSkill, int *higherSkill, int n)
@@ -41,7 +55,8 @@ int getOptimalTeamSize(int lowerSkill_count, int *lowerSkill, int higherSkill_co
 {
 	int n = lowerSkill_count;
 	vector<int> team;
-	for (int dev = 0; dev < lowerSkill_count; ++dev)
+	team.reserve(n);
+	for (int dev = 0; dev < n; ++dev)
 	{
 		if (compatable(dev, lowerSkill, higherSkill, team))
 		{
