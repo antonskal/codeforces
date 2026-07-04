@@ -21,56 +21,27 @@ bool compatable(int dev_to_add, const int *lowerSkill, const int *higherSkill, c
 	return true;
 }
 
-void conflicts(vector<int> &team, int dev, int *lowerSkill, int *higherSkill, int n)
-{
-	int x = team.size() - lowerSkill[dev];
-	for (int i = 0; i < x; i++)
-	{
-		if (higherSkill[dev] - higherSkill[i] < x)
-		{
-			return;
-		}
-		else
-		{
-			if (n - dev < x)
-			{
-				return;
-			}
-			else
-			{
-				for (int j = dev + 1; j <= dev + x; j++)
-				{
-					if (lowerSkill[j] <= team.size() - x)
-					{
-						return;
-					} 
-				}
-			}
-		}
-	}
-	team.erase(team.begin(), team.begin() + x);
-	team.push_back(dev);
-}
 int getOptimalTeamSize(int lowerSkill_count, int *lowerSkill, int higherSkill_count, int *higherSkill)
 {
 	int n = lowerSkill_count;
-	vector<int> team;
-	team.reserve(n);
-	for (int dev = 0; dev < n; ++dev)
+	int dp[n+1][n+1]= {0}; 
+	// Let dp[i][j] be the maximum number of devs we can pick from the suffix (i..n) assuming we have added j devs from the prefix
+	for (int i = n -1; i >= 0; i--)
 	{
-		if (compatable(dev, lowerSkill, higherSkill, team))
+		for (int j = 0; j <= i; j++)
 		{
-			team.push_back(dev);
+			int add = 0;
+			if (j <= lowerSkill[i])
+			{
+				add = 1 + min(dp[i+1][j+1],higherSkill[i]);
+			}
+			int skip = dp[i+1][j]; //skip
+			dp[i][j] = max(add,skip);
 		}
-		else
-		{
-			conflicts(team,dev,lowerSkill,higherSkill,lowerSkill_count);//conflict resolution	
-		}
-		sort(team.begin(),team.end(),[&](int lhs, int rhs) {
-			return higherSkill[lhs] < higherSkill[rhs];
-		});
+	
+		
 	}
-	return team.size();
+	return dp[0][0];
 }
 
 int main()
